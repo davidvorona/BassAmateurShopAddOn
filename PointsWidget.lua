@@ -61,8 +61,18 @@ end)
 
 widget:Hide()
 
+local function FormatPoints(points)
+    if points >= 1000000 then
+        local millions = points / 1000000
+        local formatted = string.format("%.3f", millions)
+        formatted = formatted:gsub("%.?0+$", "")
+        return formatted .. "m"
+    end
+    return tostring(points)
+end
+
 function ns.UpdatePointsWidget(points, catchCount)
-    pointsDisplay:SetText(tostring(points))
+    pointsDisplay:SetText(FormatPoints(points))
     if catchCount then
         catchCountDisplay:SetText(tostring(catchCount) .. " catch" .. (catchCount == 1 and "" or "es"))
     end
