@@ -6,6 +6,7 @@ local FILTER_HEIGHT = 24
 local SELF_KEY = "__self"
 local FRIENDS_KEY = "showFriends"
 local GUILD_KEY = "showGuild"
+local pendingItems = {}
 
 local function timeAgo(t)
     local seconds = math.max(0, time() - (t or 0))
@@ -21,6 +22,8 @@ local function bestCatchName(summary)
     -- Remove "Raw -" prefix from best catch name
     if name then
         name = name:gsub("Raw ", "", 1)
+    else
+        pendingItems[summary.bestItemId] = true
     end
     return (name or ("Item " .. summary.bestItemId)) .. " (" .. summary.bestPoints .. ")"
 end
@@ -273,6 +276,23 @@ function RankingsTab.Refresh()
     if not found then selectedKey = nil end
     updateCompare()
 end
+
+local itemEvents = CreateFrame("Frame")
+itemEvents:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+itemEvents:SetScript("OnEvent", function(_, _, itemId, success)
+    if not pendingItems[itemId] then return end
+    pendingItems[itemId] = nil
+    if success then
+        if not page:IsShown() then return end
+        for i, entry in ipairs(entries) do
+            if entry.summary.bestItemId == itemId then
+                rows[i].best:SetText(bestCatchName(entry.summary))
+            end
+        end
+    else
+        print("[BAS] Could not load item information for item " .. itemId .. ".")
+    end
+end)
 
 ns.PeerSync.onUpdate = RankingsTab.Refresh
 
