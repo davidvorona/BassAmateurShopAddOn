@@ -16,7 +16,11 @@ jobs:
 
       - name: Create ZIP of Contents
         run: |
-          git archive --format=zip --prefix=BassAmateurShopAddOn/ HEAD -o "BassAmateurShopAddOn-${{ github.event.release.tag_name }}.zip"
+          git archive --format=zip --prefix=BassAmateurShopAddOn/ \
+            --exclude=tests \
+            --exclude=.gitignore \
+            --exclude=.gitattributes \
+            HEAD -o "BassAmateurShopAddOn-${{ github.event.release.tag_name }}.zip"
 
       - name: Upload ZIP to Release
         env:
